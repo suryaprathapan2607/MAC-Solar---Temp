@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAC Solar - Knowledge Hierarchy Explorer</title>
+<style>
+  :root{
+    --bg:#1e1b4b; --card:#2a2663; --card2:#332e75; --line:#5b56a6;
+    --text:#ffffff; --muted:#c4b5fd; --lime:#a3e635; --cyan:#22d3ee; --pink:#f472b6;
+    --amber:#fbbf24; --teal:#2dd4bf;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
+  a{color:var(--cyan)}
+  header{padding:40px 56px 20px}
+  header h1{margin:0;font-size:40px;letter-spacing:-.5px}
+  header p{margin:8px 0 0;color:var(--muted);font-size:18px;max-width:1100px}
+  .bar{width:120px;height:6px;background:var(--lime);border-radius:3px;margin:16px 0 0}
+  nav{position:sticky;top:0;z-index:20;background:rgba(30,27,75,.96);backdrop-filter:blur(6px);padding:10px 56px;border-bottom:1px solid #3a3580;display:flex;gap:8px;flex-wrap:wrap}
+  nav a{color:var(--text);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid #403a8a}
+  nav a:hover{border-color:var(--cyan)}
+  section{padding:36px 56px}
+  h2{font-size:28px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:1100px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:16px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+  .st-exists{background:#14532d;color:#bbf7d0;border:1px solid #22c55e}
+  .st-proposed{background:#3b2f0b;color:#fde68a;border:1px solid var(--amber)}
+  .st-suggested{background:#3f1d38;color:#fbcfe8;border:1px dashed var(--pink)}
+
+  /* explorer */
+  .explorer{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;align-items:start}
+  .chart{position:relative;background:#231f5c;border:1px solid #3a3580;border-radius:20px;padding:24px 20px 28px;min-height:560px}
+  .chart svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .lvl{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:46px}
+  .lvl:last-child{margin-bottom:0}
+  .lvl-label{position:relative;z-index:1;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#8f86d6;text-align:center;width:fit-content;margin:-34px auto 8px;background:#231f5c;padding:0 10px;border-radius:6px}
+  .lvl-label:empty{display:none}
+  #L3{flex-wrap:nowrap}
+  #L3 .node{min-width:0;flex:1 1 0;max-width:210px;padding:8px 10px}
+  #L3 .node .nm{font-size:13px}
+  .node{cursor:pointer;background:var(--card);border:2px solid var(--c,#5b56a6);border-radius:14px;padding:10px 14px;min-width:120px;max-width:200px;text-align:left;transition:transform .15s,box-shadow .15s,background .15s;color:var(--text);font:inherit}
+  .node:hover{transform:translateY(-2px)}
+  .node .nm{font-weight:700;font-size:14px;line-height:1.25}
+  .node .num{color:var(--c,#c4b5fd);font-weight:800;font-size:18px;line-height:1}
+  .node .meta{font-size:11px;color:var(--muted);margin-top:4px}
+  .node.root{min-width:300px;max-width:360px;text-align:center;background:#3b2a8a;border-color:#a78bfa}
+  .node.sel{background:var(--card2);box-shadow:0 0 0 3px rgba(255,255,255,.12),0 0 24px -4px var(--c,#a78bfa)}
+  .node.focus{box-shadow:0 0 0 3px #fff,0 0 28px 0 var(--c,#a78bfa)}
+  .node.dim{opacity:.35}
+  .node.note{min-width:150px;max-width:220px;border-style:solid;border-width:1px;background:#2d2870}
+  .node.note .nm{font-weight:600;font-size:13px}
+  .node.dashed{border-style:dashed}
+  .tag{font-family:Consolas,monospace;font-size:11px;color:var(--c,#c4b5fd)}
+  .hint{text-align:center;color:#8f86d6;font-size:13px;margin-top:14px}
+
+  .panel{position:sticky;top:64px;background:var(--card);border:2px solid var(--c,#5b56a6);border-radius:20px;padding:22px;max-height:calc(100vh - 84px);overflow:auto}
+  .panel h3{margin:6px 0 2px;font-size:22px;line-height:1.2}
+  .panel .crumb{font-size:12px;color:#8f86d6}
+  .panel .crumb span{cursor:pointer}
+  .panel .crumb span:hover{color:var(--cyan)}
+  .panel h4{margin:18px 0 6px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--c,#c4b5fd)}
+  .panel p{margin:0;font-size:14px}
+  .panel ul{margin:0;padding-left:18px;font-size:14px}
+  .panel li{margin:2px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{cursor:pointer;font-size:12px;padding:4px 10px;border-radius:999px;background:#1e1b4b;border:1px solid var(--cc,#5b56a6);color:#fff}
+  .chip:hover{background:#3a3580}
+  .agent{font-family:Consolas,monospace;font-size:12px;padding:3px 8px;border-radius:6px;background:#1e1b4b;border:1px solid #5b56a6;display:inline-block;margin:2px 4px 2px 0}
+  pre{background:#16133a;border:1px solid #3a3580;border-radius:10px;padding:12px;font-size:12px;line-height:1.45;overflow:auto;color:#e9e5ff;margin:0}
+  pre .k{color:var(--cyan)} pre .v{color:var(--lime)} pre .r{color:var(--pink)} pre .c{color:#8f86d6}
+
+  /* feed flow */
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-bottom:24px}
+  .fstep{flex:1 1 150px;background:var(--card);border:2px solid var(--fc);border-radius:14px;padding:12px 14px;position:relative;margin-right:30px}
+  .fstep:last-child{margin-right:0}
+  .fstep:not(:last-child)::after{content:"➜";position:absolute;right:-26px;top:50%;transform:translateY(-50%);color:#a78bfa;font-size:20px}
+  .fstep b{display:block;color:var(--fc);font-size:13px;letter-spacing:.8px;text-transform:uppercase}
+  .fstep span{font-size:13px;color:var(--muted)}
+  .loop{border:2px dashed var(--teal);border-radius:14px;padding:10px 16px;color:var(--teal);font-size:14px;margin-bottom:28px}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden}
+  th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #3a3580}
+  th{background:#332e75;color:var(--lime);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+  tr:last-child td{border-bottom:0}
+  td .h{font-weight:700}
+
+  /* agents */
+  .scen{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .btn{cursor:pointer;font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:999px;background:var(--card);color:#fff;border:2px solid var(--bc,#5b56a6)}
+  .btn.on,.btn:hover{background:var(--card2)}
+  .agentgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+  .steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  .steps li{counter-increment:s;background:var(--card);border:1px solid #3a3580;border-left:5px solid var(--sc,#5b56a6);border-radius:10px;padding:10px 14px 10px 48px;margin-bottom:8px;position:relative;font-size:14px;opacity:.45;transition:opacity .25s,background .25s}
+  .steps li::before{content:counter(s);position:absolute;left:14px;top:9px;font-weight:800;color:var(--sc,#c4b5fd);font-size:18px}
+  .steps li.on{opacity:1;background:var(--card2)}
+  .steps li.done{opacity:.85}
+  .steps li b{color:var(--sc,#fff)}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mini div{background:var(--card);border:2px solid var(--c);border-radius:10px;padding:8px 10px;font-size:12px;transition:all .25s;opacity:.4}
+  .mini div b{display:block;font-size:13px;color:var(--c)}
+  .mini div.hit{opacity:1;box-shadow:0 0 18px -2px var(--c);transform:scale(1.04)}
+  .mini div.wide{grid-column:span 3;text-align:center}
+
+  /* why */
+  .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .wcard{background:var(--card);border:2px solid var(--wc);border-radius:16px;padding:18px}
+  .wcard .big{font-size:34px;font-weight:800;color:var(--wc);line-height:1.1}
+  .wcard h3{margin:6px 0 6px;font-size:18px}
+  .wcard p{margin:0;font-size:14px;color:#e4defe}
+  .goal{margin-top:20px;background:linear-gradient(90deg,#2a2663,#3b2a8a);border:2px solid var(--lime);border-radius:16px;padding:18px 22px}
+  .goal b{color:var(--lime)}
+  footer{padding:24px 56px 48px;color:#8f86d6;font-size:13px}
+  @media (max-width:1100px){.explorer,.agentgrid{grid-template-columns:1fr}.panel{position:static;max-height:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>How our knowledge is organised</h1>
+  <p>The vault breaks down into hubs, then sub-hubs, then notes. This page shows what you feed into each part, how the AI agents read it, and why the structure matters for MAC Solar's marketing goals.</p>
+  <div class="bar"></div>
+</header>
+
+<nav>
+  <a href="#tree">1 · The hierarchy</a>
+  <a href="#feed">2 · What you feed, and where</a>
+  <a href="#agents">3 · How agents read it</a>
+  <a href="#why">4 · Why it matters</a>
+</nav>
+
+<!-- 1 TREE -->
+<section id="tree">
+  <h2>1 · The hierarchy: parents and children</h2>
+  <p class="sub">Click any box. Its children open on the row below, and the panel on the right shows its parent, its children, what you feed it and which agents use it. Start with <b>20 Knowledge Hubs</b>, then open a sub-hub such as <b>22 Market &amp; Customers</b> to see the individual notes.</p>
+  <div class="legend">
+    <span><span class="pill st-exists">Exists today</span> already in the vault</span>
+    <span><span class="pill st-proposed">Proposed</span> in note 01, waiting for your approval</span>
+    <span><span class="pill st-suggested">Suggested</span> added after R0, not yet in note 01</span>
+  </div>
+  <div class="explorer">
+    <div class="chart" id="chart">
+      <svg class="wires" id="wires"></svg>
+      <div class="lvl" id="L1"></div>
+      <div class="lvl-label" id="lab2">Level 1 · Hubs (top-level folders)</div>
+      <div class="lvl" id="L2"></div>
+      <div class="lvl-label" id="lab3"></div>
+      <div class="lvl" id="L3"></div>
+      <div class="lvl-label" id="lab4"></div>
+      <div class="lvl" id="L4"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <aside class="panel" id="panel"></aside>
+  </div>
+</section>
+
+<!-- 2 FEED -->
+<section id="feed">
+  <h2>2 · What you feed, and where it ends up</h2>
+  <p class="sub">You mostly feed <b>raw material</b>. Turning it into typed, linked notes is the job of <span class="agent">/kb-ingest</span>, which is proposed. Until it is built, steps 2 to 4 below are done by hand.</p>
+  <div class="flow">
+    <div class="fstep" style="--fc:var(--amber)"><b>1 · You drop</b><span>a raw file, call note, result or decision</span></div>
+    <div class="fstep" style="--fc:#c4b5fd"><b>2 · 40 Sources</b><span>raw file kept as-is + a 1-page summary</span></div>
+    <div class="fstep" style="--fc:var(--cyan)"><b>3 · Typed notes</b><span>made from a 90 template, filed in the right 21–29 hub</span></div>
+    <div class="fstep" style="--fc:var(--pink)"><b>4 · Labels + links</b><span>labels from the 00 taxonomy, links to related notes</span></div>
+    <div class="fstep" style="--fc:var(--lime)"><b>5 · Graph update</b><span>you run <code>/graphify . --update</code> by hand</span></div>
+    <div class="fstep" style="--fc:var(--teal)"><b>6 · Agents use it</b><span>briefs, copy checks, campaigns, decks</span></div>
+  </div>
+  <div class="loop">↺ <b>Feedback loop:</b> results, call notes, wins and losses go into <b>28 Performance</b>, so the next graph update makes every agent a little smarter.</div>
+
+  <table>
+    <thead><tr><th>When you have…</th><th>Put it in</th><th>It becomes</th><th>Used by</th></tr></thead>
+    <tbody>
+      <tr><td><span class="h">A price list, TTR, certificate, BOM or brochure</span></td><td>40 Sources &amp; Evidence</td><td>Summary note + SKU / certificate / proof-point notes in <b>23</b></td><td><span class="agent">/brand-voice-check</span><span class="agent">/battle-card</span></td></tr>
+      <tr><td><span class="h">A billing or revenue export (xlsx)</span></td><td>40 Sources &amp; Evidence (raw, kept out of the graph)</td><td>A summary note in the graph; the full file stays open to analysis</td><td>Any analysis; <span class="agent">/account-brief</span></td></tr>
+      <tr><td><span class="h">A customer call or KAM conversation</span></td><td>30 Logs (or straight to /kb-ingest)</td><td>Updates to the account note in <b>22</b>; new objections in <b>26</b></td><td><span class="agent">/account-brief</span></td></tr>
+      <tr><td><span class="h">Churn survey answers</span></td><td>40 Sources (raw answers)</td><td>Churn-reason notes in <b>22</b></td><td>MW retention, <span class="agent">/content-brief</span></td></tr>
+      <tr><td><span class="h">Campaign / pilot results (MQL, SQL, PO)</span></td><td>28 Performance</td><td>Results snapshot + learnings</td><td><span class="agent">/campaign-planner</span></td></tr>
+      <tr><td><span class="h">A decision or approval (e.g. from the CSO)</span></td><td>29 Governance</td><td>A decision note, linked with <code>decided-in::</code></td><td><span class="agent">/sharath-expected-approach</span></td></tr>
+      <tr><td><span class="h">A finished asset (deck, datasheet, video)</span></td><td>27 Content &amp; Assets</td><td>An entry in the asset register (persona, stage, file location)</td><td><span class="agent">/content-brief</span></td></tr>
+      <tr><td><span class="h">A new term or label value (e.g. a new product family)</span></td><td>00 Core Context → Glossary &amp; Taxonomy</td><td>One allowed value the whole vault uses</td><td><span class="agent">/kb-lint</span> (checks everyone uses it)</td></tr>
+      <tr><td><span class="h">A new piece of work</span></td><td>10 Projects (its own folder)</td><td>Project notes that <i>link</i> to hubs and don't copy them</td><td>All agents, through the links</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 3 AGENTS -->
+<section id="agents">
+  <h2>3 · How an agent reads this structure</h2>
+  <p class="sub">An agent doesn't search for words. It starts at one note, then follows the typed links (<code>targets::</code>, <code>proves::</code>, <code>measured-by::</code>…) to the notes it needs. The graph works as the index, and the vault notes are where it reads the facts. Pick a scenario and press play.</p>
+  <div class="scen" id="scen"></div>
+  <div class="agentgrid">
+    <ol class="steps" id="steps"></ol>
+    <div>
+      <div class="mini" id="mini"></div>
+      <p class="sub" style="margin-top:14px;font-size:13px">Lit boxes show the hubs the agent visits at each step. <b>Every agent follows the same rules:</b> facts come from vault notes, never from the graph alone; anything with <code>confidence: inferred</code> or <code>review</code> is flagged REVIEW in the output; and new findings are written back as notes.</p>
+    </div>
+  </div>
+  <h3 style="margin:28px 0 10px">The 8 agents and the hubs they read</h3>
+  <table>
+    <thead><tr><th>Agent (skill)</th><th>Status</th><th>What it does</th><th>Reads hubs</th></tr></thead>
+    <tbody id="agentTable"></tbody>
+  </table>
+</section>
+
+<!-- 4 WHY -->
+<section id="why">
+  <h2>4 · Why this architecture matters</h2>
+  <p class="sub">Our first knowledge graph (3 Dec 2026) worked, but its shape came from the files rather than from the business. This structure fixes that.</p>
+  <div class="why">
+    <div class="wcard" style="--wc:var(--cyan)"><div class="big">390</div><h3>Concepts, not spreadsheets</h3><p>Today the most connected item in the graph is the revenue workbook, with 390 links. Keeping raw data in 40 and putting summary notes in the graph makes customers, products and personas the centre of the graph instead.</p></div>
+    <div class="wcard" style="--wc:var(--pink)"><div class="big">1 note</div><h3>No re-work on every deck version</h3><p>R2 It. 2 and It. 3 are both in today's top 10 most connected items, because every version re-creates the same ideas. With one concept per note, decks only link to the note, so a fix made once shows up everywhere.</p></div>
+    <div class="wcard" style="--wc:var(--lime)"><div class="big">Source</div><h3>Answers you can trust</h3><p>Every fact carries a source, a confidence level and an owner. An agent can say "confirmed, from the price list" or "inferred, please review" instead of guessing.</p></div>
+    <div class="wcard" style="--wc:var(--amber)"><div class="big">↺</div><h3>It learns from results</h3><p>Results flow back into 28 Performance. The next campaign brief knows which channel, proof point and offer actually converted.</p></div>
+    <div class="wcard" style="--wc:#c084fc"><div class="big">1 label</div><h3>Grows without a rebuild</h3><p>EuroGulf, export markets, BESS products or a CRM are each a new label value, not a new system. The hubs, note types and rules stay the same.</p></div>
+    <div class="wcard" style="--wc:var(--teal)"><div class="big">Team</div><h3>Anyone can find anything</h3><p>A new team member asks "where is X?" and gets the same answer as everyone else: one hub, one note, one ID. Onboarding is this page plus the three golden rules.</p></div>
+  </div>
+  <div class="goal"><b>The greater goal:</b> one AI brain for MAC Solar marketing. It feeds the <b>KW ACDB/DCDB plan (Rs 1.30 Cr)</b>, <b>MW customer retention</b> and the <b>brand knowledge base</b> today, and can take on EuroGulf and the rest of the group later without starting again. Every campaign, brief and deck draws on the same checked knowledge, and every result makes the next piece of work better.</div>
+</section>
+
+<footer>
+  Source: <i>01 AI Architecture &amp; Knowledge Graph Blueprint (R0)</i>, <i>02 Marketing Assets Backlog (R0)</i> and the Graphify report of 3 Dec 2026. Sample notes are illustrative. Status as on 4 Dec 2026: nothing in the vault has been moved or renamed yet. Built for Surya R, MAC Solar.
+</footer>
+
+<script>
+/* ---------- DATA ---------- */
+const N = {};
+function add(id, o){ N[id] = Object.assign({id, children:[]}, o); if(o.parent) N[o.parent].children.push(id); }
+
+add('vault',{name:'Claude Context Vault - MAC',lvl:0,status:'exists',c:'#a78bfa',
+  what:'The Obsidian vault. It is the single source of truth: every hub, note and agent sits under it. The knowledge graph is an index built from it and is never edited by hand.',
+  feed:['Nothing directly. You feed the hubs below it.'],
+  read:['Graphify reads the whole vault (except ignored files) to build the graph.'],
+  meta:'Obsidian · the truth'});
+
+/* Level 1 hubs */
+add('h00',{parent:'vault',num:'00',name:'Core Context',lvl:1,status:'exists',c:'#e9d5ff',
+  statusNote:'Exists as "00 Context" (2 notes). Rename to "00 Core Context" and 2 new notes are proposed.',
+  what:'Standing facts that are true for all work, plus the ONE vault-wide Glossary & Taxonomy. Keep it small (about 4–6 notes); anything that grows big moves to a hub under 20.',
+  feed:['Changes to company or product facts','New people, or KAM changes','New terms or allowed label values'],
+  read:['Every agent reads it first, for names, roles and allowed labels','/kb-lint checks every note\'s labels against the taxonomy'],
+  meta:'facts true everywhere',
+  sample:`<span class="c"># Glossary &amp; Taxonomy (one note for the whole vault)</span>
+<span class="k">business</span>:       <span class="v">MW | KW | Spares | Service | Export</span>
+<span class="k">product_family</span>: <span class="v">SCB | SMB | ACDB | DCDB | MACNET | AJB | Panels | Spares</span>
+<span class="k">entity</span>:         <span class="v">mac-solar | eurogulf | mac-group</span>
+<span class="k">confidence</span>:     <span class="v">confirmed | inferred | review</span>
+
+<span class="c">## Glossary</span>
+MQL  = marketing-qualified lead ...
+<span class="c">(illustrative)</span>`});
+add('h10',{parent:'vault',num:'10',name:'Projects',lvl:1,status:'exists',c:'#e9d5ff',
+  what:'Time-bound work: what is being done now. Each project has its own folder. Projects LINK to the hubs and do not copy from them; when a project ends, the lasting learnings move into a hub.',
+  feed:['Plans, drafts, decks, CSO feedback for a piece of work','A new folder for each new project'],
+  read:['/sharath-expected-approach shapes project decks for the CSO','/campaign-planner drafts campaign plans into the project'],
+  meta:'sorted by project'});
+add('h20',{parent:'vault',num:'20',name:'Knowledge Hubs',lvl:1,status:'proposed',c:'#22d3ee',
+  statusNote:'Today this folder is "20 Reference" and it is empty. Renaming it and creating 21–29 is decision 1 in note 01.',
+  what:'Evergreen knowledge: what stays true until it changes. "20" is the folder number, not a count. Inside are 9 knowledge hubs, 21 to 29, split by the questions marketing has to answer.',
+  feed:['You rarely write here directly: /kb-ingest (or you, by hand) files typed notes into the right sub-hub'],
+  read:['All agents. This is the core of the graph.'],
+  meta:'9 sub-hubs · by topic'});
+add('h30',{parent:'vault',num:'30',name:'Logs',lvl:1,status:'exists',c:'#e9d5ff',
+  what:'One note per day: what was done, decisions, open items. Sorted by date, so no topic sub-hubs are needed (split by year once it gets long).',
+  feed:['Nothing by hand: Claude appends a summary at the end of each session. You can add your own lines.'],
+  read:['Agents read it to recall recent decisions and open items','/kb-ingest moves lasting facts from logs into hubs'],
+  meta:'sorted by date · 11 notes so far',
+  sample:`<span class="c"># 2026-12-04</span>
+<span class="c">## AI Infrastructure deck R1</span>
+- What was done ...
+- Decisions ...
+- Open (REVIEW) ...`});
+add('h40',{parent:'vault',num:'40',name:'Sources & Evidence',lvl:1,status:'proposed',c:'#fbbf24',
+  statusNote:'This folder does not exist yet; it is part of decision 1 in note 01. The sub-folders 41–45 are a later suggestion and are not yet in note 01.',
+  what:'Raw files, kept read-only, plus a 1-page summary of each. Only the summaries enter the graph; the raw files are listed in .graphifyignore. Agents can still open the raw files for analysis.',
+  feed:['Drop raw files here: billing trackers, revenue exports, BOMs, price lists, TTRs, certificates, brochures, old decks, transcripts, emails'],
+  read:['/kb-ingest reads the raw files and writes a summary plus typed notes','Analysis agents open the raw xlsx directly when they need the numbers'],
+  meta:'sorted by file type · raw stays out of graph',
+  sample:`<span class="c">---</span>
+<span class="k">type</span>: <span class="v">source</span>
+<span class="k">sensitivity</span>: <span class="v">confidential</span>
+<span class="k">file</span>: <span class="v">"MAC Solar - Customer Revenue Analysis FY23-24 to FY26-27 MTD.xlsx"</span>
+<span class="c">---</span>
+# Source summary: Customer Revenue Analysis
+Key findings in 1 page, each one linked to the hub note it supports.
+<span class="c">(illustrative)</span>`});
+add('h90',{parent:'vault',num:'90',name:'Templates',lvl:1,status:'proposed',c:'#e9d5ff',
+  statusNote:'The folder exists but is empty. The templates are proposed (Phase 1 of the roll-out).',
+  what:'One template per note type. A template fixes the front matter (labels) and the relation lines, so every note of a type looks the same and the graph understands it.',
+  feed:['Nothing day to day. You approve the templates once.'],
+  read:['/kb-ingest creates new notes from these templates','/kb-lint checks notes against them'],
+  meta:'one per note type'});
+
+/* Level 2: sub-hubs */
+const SUB = [
+ ['s21','21','Brand','#f472b6','Who we are and how we sound.',
+   ['Approved wording and brand decisions','Logo, colour and type rules'],
+   ['/brand-voice-check','/content-brief'],
+   [['Brand voice & tone guide','brand-element','proposed'],['Messaging house: "We Commit. We Deliver."','message','proposed'],['Boilerplates (25 / 50 / 100 words)','brand-element','proposed'],['Claims register (each claim with a proof link)','claim','proposed']],
+   `<span class="c">---</span>
+<span class="k">type</span>: <span class="v">claim</span>
+<span class="k">confidence</span>: <span class="v">confirmed</span>
+<span class="k">source</span>: <span class="v">"[[40 Sources & Evidence/Brochure 2026]]"</span>
+<span class="c">---</span>
+# Claim: 100% tested, Tier-1 components
+<span class="r">belongs-to-hub::</span> [[21 Brand]]
+<span class="r">proves::</span> [[ICP Rooftop installer]]
+<span class="c">(illustrative)</span>`],
+ ['s22','22','Market & Customers','#22d3ee','Who we sell to, and why they stay or leave.',
+   ['Customer call notes, KAM inputs','Churn survey answers','Contact enrichment (e.g. Clay)'],
+   ['/account-brief','/content-brief'],
+   [['ICP: Rooftop installers (PM Surya Ghar vendors)','icp','proposed'],['MW account tiers A–D','segment','proposed'],['4 buying roles','persona','proposed'],['Key account notes (one per customer)','account','proposed'],['Churn reasons (from the churn kit)','churn-reason','proposed']],
+   `<span class="c">---</span>
+<span class="k">type</span>: <span class="v">icp</span>
+<span class="k">entity</span>: <span class="v">mac-solar</span>
+<span class="k">business</span>: <span class="v">[KW]</span>
+<span class="k">product_family</span>: <span class="v">[ACDB, DCDB]</span>
+<span class="k">segment</span>: <span class="v">[rooftop-installer]</span>
+<span class="k">aliases</span>: <span class="v">["Rooftop installers", "Installer"]</span>
+<span class="k">confidence</span>: <span class="v">confirmed</span>
+<span class="k">owner</span>: <span class="v">Surya</span>
+<span class="k">review_by</span>: <span class="v">2027-03-31</span>
+<span class="c">---</span>
+# ICP: Rooftop installer
+<span class="r">belongs-to-hub::</span> [[22 Market & Customers]]
+<span class="r">addresses-pain::</span> [[Box quality & delivery risk]]
+<span class="r">sold-through::</span> [[Google Search]], [[WhatsApp]]
+<span class="r">measured-by::</span> [[MQL]], [[SQL]], [[PO]]`],
+ ['s23','23','Products & Offers','#a3e635','What we sell, and the proof behind it.',
+   ['Price lists, TTRs, certificates (as source summaries)','New SKUs or product families'],
+   ['/brand-voice-check','/battle-card','/campaign-planner','/content-brief'],
+   [['Product families: SCB, SMB, ACDB, DCDB, MACNET, AJB, Panels, Spares','product-family','proposed'],['ACDB/DCDB SKUs + unit economics','sku','proposed'],['IEC 61439-2 TÜV SÜD type test (covers the SCB)','certificate','proposed'],['Proof: "100% tested, Tier-1 components"','proof-point','proposed']],
+   `<span class="c">---</span>
+<span class="k">type</span>: <span class="v">certificate</span>
+<span class="k">product_family</span>: <span class="v">[SCB]</span>
+<span class="k">sensitivity</span>: <span class="v">public</span>
+<span class="c">---</span>
+# IEC 61439-2 type test (TÜV SÜD)
+<span class="r">proves::</span> [[SCB]]
+<span class="r">belongs-to-hub::</span> [[23 Products & Offers]]
+<span class="c">(illustrative)</span>`],
+ ['s24','24','Competition & Intel','#fb923c','Who we are up against, and what is changing in the market.',
+   ['Competitor quotes and moves heard in the field','Market and policy news'],
+   ['/battle-card','/content-brief'],
+   [['Competitors: Kenbrook, Havells, Waaree','competitor','proposed'],['Battle cards','battle-card','proposed'],['Policies: ALMM, DCR, PM Surya Ghar','policy','proposed'],['Market & pricing trends','trend','proposed']],
+   `<span class="c">---</span>
+<span class="k">type</span>: <span class="v">policy</span>
+<span class="k">valid_from</span>: <span class="v">...</span>
+<span class="k">review_by</span>: <span class="v">...</span>
+<span class="c">---</span>
+# Policy: PM Surya Ghar
+<span class="r">targets::</span> [[ICP Rooftop installer]]
+<span class="c">(illustrative)</span>`],
+ ['s25','25','GTM & Channels','#60a5fa','How we reach buyers and move them through the funnel.',
+   ['Campaign plans and channel decisions','Funnel definitions agreed with sales'],
+   ['/campaign-planner','/content-brief'],
+   [['Channels: Google Search, IndiaMART / TradeIndia, WhatsApp','channel','proposed'],['Funnel: MQL → SQL → Order (definitions)','funnel-stage','proposed'],['Campaign: DM-DEC26 pilot','campaign','proposed'],['Offers','offer','proposed']],
+   `<span class="c">---</span>
+<span class="k">type</span>: <span class="v">campaign</span>
+<span class="k">business</span>: <span class="v">[KW]</span>
+<span class="c">---</span>
+# Campaign: DM-DEC26 pilot
+<span class="r">targets::</span> [[ICP Rooftop installer]]
+<span class="r">sold-through::</span> [[Google Search]]
+<span class="r">measured-by::</span> [[MQL]], [[SQL]], [[PO]]
+<span class="c">(illustrative)</span>`],
+ ['s26','26','Sales Enablement','#fbbf24','What the KAMs need in front of a customer.',
+   ['Objections heard by the KAMs, and the answers that worked','Account plans'],
+   ['/account-brief'],
+   [['Objection library (from the MW R2 playbook)','objection','proposed'],['Account plans (Tier A/B)','playbook','proposed'],['Tier levers','playbook','proposed'],['Proposal / quote template (24-hour quote promise)','template','proposed']],
+   `<span class="c">---</span>
+<span class="k">type</span>: <span class="v">objection</span>
+<span class="k">business</span>: <span class="v">[MW]</span>
+<span class="c">---</span>
+# Objection: "..."
+Answer: ...
+<span class="r">proves::</span> [[proof-point note in 23]]
+<span class="c">(illustrative)</span>`],
+ ['s27','27','Content & Assets','#c084fc','What we have already made, and where it lives.',
+   ['Every finished asset: what it is, which persona and stage it serves, file location'],
+   ['/content-brief'],
+   [['Asset register (54 assets, 25 P1, see note 02)','asset','proposed'],['2026 brochure','asset','proposed'],['PRICE LIST.pdf','asset','proposed'],['Case studies','case-study','proposed']],
+   `<span class="c">---</span>
+<span class="k">type</span>: <span class="v">asset</span>
+<span class="k">funnel_stage</span>: <span class="v">[consideration]</span>
+<span class="k">segment</span>: <span class="v">[rooftop-installer]</span>
+<span class="c">---</span>
+# Asset: DCDB datasheet
+<span class="r">uses-asset::</span> (linked from campaigns)
+<span class="c">(illustrative)</span>`],
+ ['s28','28','Performance','#2dd4bf','What worked. This is where the feedback loop comes back in.',
+   ['Weekly MQL / SQL / PO numbers','Wins, losses and learnings'],
+   ['/account-brief','/campaign-planner'],
+   [['KPI definitions','kpi','proposed'],['Weekly MQL / SQL / PO snapshots','kpi','proposed'],['Experiments','kpi','proposed'],['Learnings','kpi','proposed']],
+   `<span class="c">---</span>
+<span class="k">type</span>: <span class="v">kpi</span>
+<span class="c">---</span>
+# Weekly results: week of ...
+MQL ... · SQL ... · PO ...
+<span class="r">measured-by::</span> (linked from the campaign)
+<span class="c">(illustrative)</span>`],
+ ['s29','29','Governance','#94a3b8','Who decided what, and the rules we work by.',
+   ['Decisions and approvals','Meeting outcomes, e.g. CSO reviews'],
+   ['/sharath-expected-approach'],
+   [['Decisions log (incl. the 4 REVIEW decisions in note 01)','decision','proposed'],['Approvals','decision','proposed'],['Stakeholder profile: Sharath (CSO)','person','proposed'],['SOPs and data rules (sensitivity)','decision','proposed']],
+   `<span class="c">---</span>
+<span class="k">type</span>: <span class="v">decision</span>
+<span class="c">---</span>
+# Decision: graph scope = latest decks only
+<span class="r">decided-in::</span> [[30 Logs/...]]
+<span class="r">supersedes::</span> [[3 Dec decision]]
+<span class="c">(illustrative)</span>`]
+];
+SUB.forEach(([id,num,name,c,what,feed,read,notes,sample])=>{
+  add(id,{parent:'h20',num,name,lvl:2,status:'proposed',c,what,feed,read,sample,meta:notes.length+' example notes'});
+  notes.forEach((n,i)=>add(id+'n'+i,{parent:id,name:n[0],type:n[1],lvl:3,status:n[2],c,note:true}));
+});
+
+/* children of support hubs */
+[['Company & Products','exists','existing note'],['People & KAMs','exists','existing note'],['Glossary & Taxonomy','proposed','one for the whole vault'],['Vault rules','proposed','today in CLAUDE.md']]
+ .forEach((n,i)=>add('h00n'+i,{parent:'h00',name:n[0],lvl:2,status:n[1],c:'#e9d5ff',note:true,meta:n[2]}));
+[['DM Strategy - MAC Solar','exists','notes 00–12, models, deck PDFs'],['AI Knowledge Architecture - MAC Solar','exists','notes 01–02 + this page'],['Future projects','proposed','one folder each']]
+ .forEach((n,i)=>add('h10n'+i,{parent:'h10',name:n[0],lvl:2,status:n[1],c:'#e9d5ff',note:true,meta:n[2]}));
+[['Daily notes (20 Nov 2026 onwards)','exists','one per day'],['Yearly folders','proposed','only once it gets long']]
+ .forEach((n,i)=>add('h30n'+i,{parent:'h30',name:n[0],lvl:2,status:n[1],c:'#e9d5ff',note:true,meta:n[2]}));
+[['41','Sales & Billing Data'],['42','Certificates & Test Reports'],['43','Brochures & Price Lists'],['44','Decks & Presentations'],['45','Meetings, Emails & Transcripts']]
+ .forEach((n,i)=>add('h40n'+i,{parent:'h40',num:n[0],name:n[1],lvl:2,status:'suggested',c:'#fbbf24',note:true,meta:'raw + summaries'}));
+[['brand-element · message · claim'],['icp · persona · segment · account · journey-stage · pain-point · churn-reason'],['product-family · sku · certificate · application · proof-point · case-study'],['competitor · battle-card · trend · policy'],['channel · campaign · offer · funnel-stage · kpi'],['playbook · objection · template · asset'],['person · decision · source · project · log']]
+ .forEach((n,i)=>add('h90n'+i,{parent:'h90',name:['Brand','Market','Product','Competition','GTM','Enablement','Governance'][i]+' templates',lvl:2,status:'proposed',c:'#e9d5ff',note:true,meta:n[0]}));
+
+const AGENTS = [
+ ['/kb-ingest','proposed','Turns a new file, transcript or email into typed hub notes using the templates; flags REVIEW items','all',['h40','h90','h00','s22','s23']],
+ ['/kb-lint','proposed','Checks front matter, aliases, broken links, overdue review_by dates and orphan notes','all',['h00','h90']],
+ ['/brand-voice-check','proposed','Rewrites or scores any copy against our voice, claims and proof','21, 23',['s21','s23']],
+ ['/account-brief','proposed','1-page pre-call brief for an MW account: tier, history, roles, open objections, next lever','22, 26, 28',['s22','s26','s28']],
+ ['/content-brief','proposed','Persona × stage × product → brief, hooks, proof, CTA, channel','21–25, 27',['s21','s22','s23','s24','s25','s27']],
+ ['/campaign-planner','proposed','Builds campaigns tied to a funnel and KPIs, inside the CAC/MOV guardrails','23, 25, 28',['s23','s25','s28']],
+ ['/battle-card','proposed','Competitor comparison on demand','23, 24',['s23','s24']],
+ ['/sharath-expected-approach','live','CSO-ready structure and pre-flight checks for plans and decks','29',['s29']]
+];
+
+/* ---------- TREE RENDER ---------- */
+const st = {l1:'h20', l2:'s22', focus:'s22'};
+const pillTxt = {exists:'Exists today',proposed:'Proposed',suggested:'Suggested'};
+const el = id=>document.getElementById(id);
+
+function box(n, extra=''){
+  const b=document.createElement('button');
+  b.className='node '+extra+(n.note?' note':'')+(n.status==='suggested'?' dashed':'');
+  b.style.setProperty('--c',n.c);
+  b.dataset.id=n.id;
+  b.innerHTML=(n.num?`<div class="num">${n.num}</div>`:'')+`<div class="nm">${n.name}</div>`+
+    (n.type?`<div class="tag">type: ${n.type}</div>`:'')+(n.meta?`<div class="meta">${n.meta}</div>`:'');
+  b.onclick=()=>select(n.id);
+  return b;
+}
+function select(id){
+  const n=N[id];
+  if(n.lvl===0){st.focus=id;}
+  else if(n.lvl===1){st.l1=id; st.l2=null; st.focus=id;}
+  else if(n.lvl===2){st.l1=n.parent; st.l2=N[id].children.length?id:null; st.focus=id;}
+  else if(n.lvl===3){st.l1=N[n.parent].parent; st.l2=n.parent; st.focus=id;}
+  render();
+}
+function render(){
+  ['L1','L2','L3','L4'].forEach(k=>el(k).innerHTML='');
+  el('L1').appendChild(box(N.vault,'root'+(st.focus==='vault'?' focus':'')));
+  N.vault.children.forEach(id=>el('L2').appendChild(box(N[id],(st.l1===id?'sel':'')+(st.focus===id?' focus':''))));
+  const p=N[st.l1];
+  el('lab3').textContent = p ? `Level 2 · inside ${p.num} ${p.name}`+(st.l1==='h20'?' (sub-hubs)':'') : '';
+  p.children.forEach(id=>el('L3').appendChild(box(N[id],(st.l2===id?'sel':'')+(st.focus===id?' focus':''))));
+  if(st.l2){
+    const q=N[st.l2];
+    el('lab4').textContent=`Level 3 · notes inside ${q.num} ${q.name}`;
+    q.children.forEach(id=>el('L4').appendChild(box(N[id],st.focus===id?'focus':'')));
+    el('hint').textContent='Each box at this level is one note: one concept, one note, one ID.';
+  } else {
+    el('lab4').textContent='';
+    el('hint').textContent= st.l1==='h20' ? 'Open a sub-hub to see its notes.' : '';
+  }
+  panel(st.focus);
+  requestAnimationFrame(wires);
+}
+function wires(){
+  const svg=el('wires'), cr=el('chart').getBoundingClientRect();
+  let d='';
+  const link=(a,b,col)=>{
+    if(!a||!b) return;
+    const r1=a.getBoundingClientRect(), r2=b.getBoundingClientRect();
+    const x1=r1.left+r1.width/2-cr.left, y1=r1.bottom-cr.top, x2=r2.left+r2.width/2-cr.left, y2=r2.top-cr.top, m=(y1+y2)/2;
+    d+=`<path d="M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}" stroke="${col}" stroke-width="2" fill="none" opacity=".7"/>`;
+  };
+  const q=s=>document.querySelector(`#chart [data-id="${s}"]`);
+  N.vault.children.forEach(id=>link(q('vault'),q(id),'#5b56a6'));
+  N[st.l1].children.forEach(id=>link(q(st.l1),q(id),N[st.l1].c));
+  if(st.l2) N[st.l2].children.forEach(id=>link(q(st.l2),q(id),N[st.l2].c));
+  svg.setAttribute('viewBox',`0 0 ${cr.width} ${cr.height}`);
+  svg.innerHTML=d;
+}
+function chipsOf(ids){ return ids.map(i=>`<span class="chip" style="--cc:${N[i].c}" onclick="select('${i}')">${N[i].num?N[i].num+' ':''}${N[i].name}</span>`).join(''); }
+function crumb(id){
+  const path=[]; let x=N[id]; while(x){path.unshift(x); x=N[x.parent];}
+  return path.map(p=>`<span onclick="select('${p.id}')">${p.num?p.num+' ':''}${p.name}</span>`).join(' › ');
+}
+function panel(id){
+  const n=N[id], P=el('panel'); P.style.setProperty('--c',n.c);
+  const par=n.parent?N[n.parent]:null;
+  const levelName=['Root (the vault)','Hub (top-level folder)','Sub-hub / folder','Note'][n.lvl] + (n.lvl===2&&n.note?' / item':'');
+  let h=`<div class="crumb">${crumb(id)}</div>
+    <h3>${n.num?n.num+' ':''}${n.name}</h3>
+    <span class="pill st-${n.status}">${pillTxt[n.status]||'Live'}</span> <span style="font-size:12px;color:#8f86d6">${levelName}</span>`;
+  if(n.statusNote) h+=`<p style="margin-top:8px;font-size:13px;color:#fde68a">${n.statusNote}</p>`;
+  if(n.what) h+=`<h4>What it is</h4><p>${n.what}</p>`;
+  if(n.note && n.lvl===3){
+    h+=`<h4>What it is</h4><p>One note of type <code>${n.type}</code>. It has the front-matter labels from the <b>${n.type}</b> template in 90, and typed links to related notes in other hubs.</p>`;
+  }
+  h+=`<h4>Parent</h4>`+(par?`<div class="chips">${chipsOf([par.id])}</div>`:'<p>None. This is the top of the tree.</p>');
+  h+=`<h4>Children (${n.children.length})</h4>`+(n.children.length?`<div class="chips">${chipsOf(n.children)}</div>`:'<p>None. This is the end of the branch.</p>');
+  const feed = n.feed || (n.lvl===3 ? N[n.parent].feed : null);
+  if(feed) h+=`<h4>What you feed it</h4><ul>${feed.map(f=>`<li>${f}</li>`).join('')}</ul>`;
+  const read = n.read || (n.lvl===3 ? N[n.parent].read : null);
+  if(read) h+=`<h4>Agents that read it</h4>`+(read.every(r=>r.startsWith('/'))?read.map(r=>`<span class="agent">${r}</span>`).join(''):`<ul>${read.map(r=>`<li>${r}</li>`).join('')}</ul>`);
+  const sample = n.sample || (n.lvl===3 ? N[n.parent].sample : null);
+  if(sample) h+=`<h4>${n.lvl===3?'What a note like this looks like':'Sample note'}</h4><pre>${sample}</pre>`;
+  P.innerHTML=h;
+}
+window.addEventListener('resize',()=>requestAnimationFrame(wires));
+render();
+
+/* ---------- AGENT SCENARIOS ---------- */
+const MINI=[['h00','00 Core Context'],['s21','21 Brand'],['s22','22 Market & Customers'],['s23','23 Products & Offers'],['s24','24 Competition'],['s25','25 GTM & Channels'],['s26','26 Sales Enablement'],['s27','27 Content & Assets'],['s28','28 Performance'],['s29','29 Governance'],['h40','40 Sources & Evidence'],['h90','90 Templates'],['out','OUTPUT → written back as a note']];
+el('mini').innerHTML=MINI.map(([id,t])=>`<div id="m_${id}" class="${id==='out'?'wide':''}" style="--c:${id==='out'?'#a3e635':N[id].c}"><b>${t}</b></div>`).join('');
+
+const SCEN={
+ account:{label:'/account-brief · "Prep me for a call with a Tier A MW account"',c:'#22d3ee',steps:[
+  ['h00','<b>Graph first (the index).</b> It finds the account note and everything linked to it. From 00 it reads the KAM\'s name and the allowed labels.'],
+  ['s22','<b>22 · Account note.</b> Reads the tier (A), the buying roles and the churn signals. It checks <code>confidence</code> and <code>review_by</code> on each fact.'],
+  ['s26','<b>26 · Follows the links</b> to the open objections and the tier levers for Tier A.'],
+  ['s23','<b>23 · Proof.</b> For each objection it follows <code>proves::</code> to the right proof point, e.g. the SCB type test.'],
+  ['h40','<b>40 · Numbers.</b> If revenue history is needed, it opens the raw xlsx directly; the summary only says where to look.'],
+  ['s28','<b>28 · Last results</b> for this account and what worked last time.'],
+  ['out','<b>Output.</b> A 1-page brief with every fact sourced and inferred items marked REVIEW. Call outcomes go back into 22, 26 and 28.']]},
+ content:{label:'/content-brief · "A LinkedIn post for rooftop installers"',c:'#c084fc',steps:[
+  ['s22','<b>22 · Persona.</b> Starts at the ICP note "Rooftop installer" and reads its pains and buying stage.'],
+  ['s21','<b>21 · Voice.</b> Loads the brand voice, the messaging house and the approved claims.'],
+  ['s23','<b>23 · Proof.</b> Follows <code>addresses-pain::</code> → <code>proves::</code> to the proof points.'],
+  ['s24','<b>24 · Competition.</b> Checks how Kenbrook, Havells and Waaree pitch, to stay distinct.'],
+  ['s25','<b>25 · Channel.</b> Uses <code>sold-through::</code> to find the channel and its rules.'],
+  ['s27','<b>27 · Assets.</b> Picks an existing asset to link (e.g. the DCDB datasheet), so nothing is made twice.'],
+  ['out','<b>Output.</b> Brief: hook, proof, CTA, channel. The finished post is registered in 27.']]},
+ ingest:{label:'/kb-ingest · "Here is a new TTR PDF"',c:'#fbbf24',steps:[
+  ['h40','<b>40 · You drop the file.</b> The raw PDF is kept as-is and read-only.'],
+  ['h90','<b>90 · Template.</b> Picks the <code>certificate</code> template.'],
+  ['h00','<b>00 · Taxonomy.</b> Checks the labels against the allowed values (e.g. product_family: SCB).'],
+  ['s23','<b>23 · Files the note.</b> Creates the certificate note and links it with <code>proves::</code> to the product family.'],
+  ['s21','<b>21 · Claims.</b> If the TTR supports a claim, it links the claim to it as proof.'],
+  ['out','<b>Output.</b> Typed, linked notes, with anything unclear flagged REVIEW for you. The next graph update picks them up.']]}
+};
+let timer=null, cur='account';
+el('scen').innerHTML=Object.entries(SCEN).map(([k,s])=>`<button class="btn" data-k="${k}" style="--bc:${s.c}">${s.label}</button>`).join('')+`<button class="btn" id="play" style="--bc:#a3e635">▶ Play</button>`;
+document.querySelectorAll('#scen .btn[data-k]').forEach(b=>b.onclick=()=>{cur=b.dataset.k; loadScen(); play();});
+el('play').onclick=play;
+function loadScen(){
+  clearInterval(timer);
+  document.querySelectorAll('#scen .btn[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));
+  const s=SCEN[cur];
+  el('steps').innerHTML=s.steps.map(([h,t])=>`<li style="--sc:${h==='out'?'#a3e635':N[h].c}">${t}</li>`).join('');
+  document.querySelectorAll('#mini div').forEach(d=>d.classList.remove('hit'));
+}
+function play(){
+  loadScen();
+  const s=SCEN[cur], lis=[...el('steps').children]; let i=0;
+  const tick=()=>{
+    if(i>=s.steps.length){clearInterval(timer);return;}
+    lis.forEach((l,j)=>{l.classList.toggle('on',j===i); l.classList.toggle('done',j<i);});
+    document.querySelectorAll('#mini div').forEach(d=>d.classList.remove('hit'));
+    const m=el('m_'+s.steps[i][0]); if(m) m.classList.add('hit');
+    i++;
+  };
+  tick(); timer=setInterval(tick,1800);
+}
+loadScen();
+
+el('agentTable').innerHTML=AGENTS.map(a=>`<tr><td><span class="agent">${a[0]}</span></td><td><span class="pill ${a[1]==='live'?'st-exists':'st-proposed'}">${a[1]==='live'?'Live':'Proposed'}</span></td><td>${a[2]}</td><td>${a[4].map(h=>`<span class="chip" style="--cc:${N[h].c}" onclick="select('${h}');location.hash='tree'">${N[h].num||''} ${N[h].name}</span>`).join(' ')}</td></tr>`).join('');
+</script>
+</body>
+</html>
