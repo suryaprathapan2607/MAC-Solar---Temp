@@ -1,0 +1,241 @@
+/* MAC Solar landing pages — shared styles (KW + MW + thank-you)
+   Look & placement modelled on the EuroGulf site: light Outfit headings with tight
+   tracking, General Sans body, grey/white bands, 16px cards, black buttons,
+   one accent colour (here: MAC logo red) used for heading bars and highlights. */
+
+:root{
+  --red:#ED1A3B;          /* accent — measured from MAC Logo- PNG.png */
+  --red-dark:#C8102E;
+  --blue:#005AAB;         /* logo blue — icons and links only */
+  --ink:#191919;
+  --ink-2:#4A4A4A;
+  --muted:#6B6B6B;
+  --line:#E4E5E8;
+  --grey:#F3F4F6;
+  --grey-2:#F1EFEF;
+  --card:#FCFCFC;
+  --white:#fff;
+  --wa:#1FA855;
+  --radius:16px;
+  --radius-sm:8px;
+  --wrap:1312px;
+  --pad-x:20px;
+  --sec-y:56px;
+  --f-head:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"General Sans","Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (min-width:768px){:root{--pad-x:32px;--sec-y:80px}}
+@media (min-width:1100px){:root{--pad-x:48px;--sec-y:100px}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font-family:var(--f-body);font-size:16px;line-height:1.5;color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:400;color:var(--ink)}
+p{margin:0}
+.wrap{max-width:calc(var(--wrap) + 2*var(--pad-x));margin:0 auto;padding:0 var(--pad-x)}
+.section{padding:var(--sec-y) 0}
+.section--grey{background:var(--grey)}
+.section--warm{background:var(--grey-2)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:6px;z-index:100}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+/* Type scale (EuroGulf: H1 60/72 −2.4, H2 44/53 −1.32, H3 24/30 −0.96) */
+.h1{font-family:var(--f-head);font-size:clamp(34px,6vw,60px);line-height:1.18;letter-spacing:-.04em}
+.h2{font-family:var(--f-head);font-size:clamp(30px,4.2vw,44px);line-height:1.2;letter-spacing:-.03em}
+.h3{font-family:var(--f-body);font-size:clamp(20px,2vw,24px);line-height:1.25;letter-spacing:-.04em;font-weight:500}
+.lead{font-size:clamp(16px,1.6vw,19px);line-height:1.6;color:var(--ink-2)}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:600}
+.accent-bar{display:block;width:133px;height:4px;background:var(--red);border-radius:2px;margin-top:18px}
+.center{text-align:center}
+.center .accent-bar{margin-left:auto;margin-right:auto}
+.sec-head{max-width:760px;margin-bottom:40px}
+.sec-head .lead{margin-top:18px}
+.sec-head.center{margin-left:auto;margin-right:auto}
+
+/* Buttons — black primary like EuroGulf; WhatsApp green; outline for call */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:var(--radius-sm);font:500 16px/1.2 var(--f-body);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background-color .35s,color .25s,border-color .25s,transform .2s;white-space:nowrap}
+.btn svg{width:20px;height:20px;flex:none}
+.btn--dark{background:var(--ink);color:#fff}
+.btn--dark:hover{background:var(--red)}
+.btn--wa{background:var(--wa);color:#fff}
+.btn--wa:hover{background:#178A45}
+.btn--line{background:#fff;color:var(--ink);border-color:#D5D7DB}
+.btn--line:hover{border-color:var(--ink)}
+.btn--sm{min-height:40px;padding:8px 16px;font-size:15px}
+.btn--block{width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px}
+.center .btn-row{justify-content:center}
+
+/* Header — floating white pill over the grey hero */
+.site-head{position:absolute;top:16px;left:0;right:0;z-index:20}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border-radius:var(--radius);padding:10px 12px 10px 20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.nav__logo img{height:30px;width:auto}
+.nav__links{display:none;gap:28px;list-style:none;margin:0;padding:0}
+.nav__links a{text-decoration:none;color:#333;font-size:15px}
+.nav__links a:hover{color:var(--red)}
+.nav__cta{display:flex;gap:8px;align-items:center}
+.nav__cta .btn--line{display:none}
+@media (min-width:980px){.site-head{top:24px}.nav{padding:12px 14px 12px 28px}.nav__logo img{height:36px}.nav__links{display:flex}.nav__cta .btn--line{display:inline-flex}}
+
+/* Hero */
+.hero{background:var(--grey);padding-top:112px}
+@media (min-width:980px){.hero{padding-top:150px}}
+.hero__text{max-width:900px;margin:0 auto;text-align:center}
+.hero__text .lead{margin:22px auto 0;max-width:680px}
+.hero__text .btn-row{margin-top:30px;justify-content:center}
+.proof-strip{list-style:none;margin:36px auto 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:1100px}
+.proof-strip li{background:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.35;color:var(--ink-2);display:flex;flex-direction:column;justify-content:center;text-align:left}
+.proof-strip strong{display:block;font:500 18px/1.2 var(--f-head);letter-spacing:-.02em;color:var(--ink);margin-bottom:2px}
+.proof-strip li.proof-strip__wide{grid-column:1/-1}
+@media (min-width:900px){.proof-strip{grid-template-columns:repeat(4,1fr) 1.6fr}.proof-strip li.proof-strip__wide{grid-column:auto}}
+.hero__media{margin-top:40px}
+
+/* Image placeholders (until Surya sends real product photos) */
+.ph{position:relative;background:repeating-linear-gradient(135deg,#D9DBDF 0 12px,#E2E4E7 12px 24px);color:#555;display:flex;align-items:center;justify-content:center;text-align:center;font:500 13px/1.4 var(--f-body);letter-spacing:.02em;padding:16px}
+.ph span{background:rgba(255,255,255,.88);padding:8px 12px;border-radius:6px;max-width:90%}
+.ph--hero{width:100%;aspect-ratio:16/9;max-height:665px}
+@media (min-width:980px){.ph--hero{aspect-ratio:auto;height:560px}}
+.ph--card{aspect-ratio:4/3;border-radius:12px}
+.ph--tall{aspect-ratio:4/5;border-radius:var(--radius)}
+
+/* Temporary images (from brochure / SCB manual) until real ACDB/DCDB photos arrive.
+   To drop the tag once real photos are in: delete the <figcaption class="tempimg__tag">. */
+.tempimg{position:relative;margin:0;overflow:hidden;background:#E2E4E7}
+.tempimg img{width:100%;height:100%;object-fit:cover}
+.tempimg--hero{width:100%;aspect-ratio:16/9;max-height:665px}
+@media (min-width:980px){.tempimg--hero{aspect-ratio:auto;height:560px}}
+.tempimg--card{aspect-ratio:4/3;border-radius:12px}
+.tempimg--tall{aspect-ratio:4/5;border-radius:var(--radius)}
+.tempimg__tag{position:absolute;left:10px;top:10px;background:rgba(25,25,25,.72);color:#fff;font:500 11px/1 var(--f-body);letter-spacing:.04em;text-transform:uppercase;padding:6px 8px;border-radius:4px}
+
+/* Cards grid (EuroGulf "services" row) */
+.grid{display:grid;gap:20px}
+@media (min-width:640px){.grid--4,.grid--3{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){.grid--4{grid-template-columns:repeat(4,1fr)}.grid--3{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid #EEEFF1;border-radius:var(--radius);padding:12px;display:flex;flex-direction:column}
+.card__body{padding:18px 8px 8px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card__meta{font-size:14px;color:var(--muted)}
+.card__body p{font-size:15px;color:var(--ink-2)}
+.card__body .btn{margin-top:auto;align-self:flex-start}
+.card__body .spacer{flex:1}
+
+/* Stat cards (proof band) */
+.stats{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+@media (min-width:1000px){.stats{grid-template-columns:repeat(3,1fr)}}
+.stat{background:#fff;border-radius:var(--radius);padding:24px 20px;border-left:3px solid var(--red)}
+.stat__num{font:400 clamp(28px,4vw,44px)/1.05 var(--f-head);letter-spacing:-.04em}
+.stat__label{margin-top:10px;font-size:15px;color:var(--ink-2)}
+.stat__src{margin-top:6px;font-size:12px;color:var(--muted)}
+
+/* Steps */
+.steps{display:grid;gap:16px;counter-reset:step;list-style:none;margin:0;padding:0}
+@media (min-width:700px){.steps{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){.steps{grid-template-columns:repeat(4,1fr)}}
+.step{border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;background:#fff}
+.step__n{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:600}
+.step h3{margin-top:14px}
+.step p{margin-top:10px;font-size:15px;color:var(--ink-2)}
+
+/* Compare / checklist table */
+.compare{display:grid;gap:16px}
+@media (min-width:860px){.compare{grid-template-columns:1fr 1.25fr}}
+.compare__col{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
+.compare__col--us{border-color:var(--red)}
+.compare__head{padding:16px 22px;font-weight:500;text-align:center;background:var(--grey)}
+.compare__col--us .compare__head{background:var(--red);color:#fff}
+.compare ul{list-style:none;margin:0;padding:0}
+.compare li{padding:16px 22px;border-top:1px solid var(--line);font-size:15px;min-height:76px;display:flex;align-items:center;gap:12px}
+.compare__col--us li::before{content:"";flex:none;width:18px;height:18px;background:no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ED1A3B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.compare__label{display:none}
+@media (max-width:859px){.compare__col--ask{display:none}.compare__label{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}.compare li{align-items:flex-start}.compare li > div{display:block}}
+
+/* Audience / applications */
+.split{display:grid;gap:28px;align-items:center}
+@media (min-width:900px){.split{grid-template-columns:1fr 1fr;gap:56px}}
+.ticks{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px}
+.ticks li{background:#fff;border-radius:12px;padding:16px 18px;border:1px solid var(--line)}
+.ticks strong{display:block;font-weight:500;margin-bottom:4px}
+.ticks span{font-size:15px;color:var(--ink-2)}
+
+/* Pillar tiles (EuroGulf "why us" icon row) */
+.tiles{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media (min-width:1000px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--grey);border-radius:var(--radius);padding:22px 18px}
+.tile svg{width:30px;height:30px;color:var(--blue)}
+.tile h3{font-size:17px;letter-spacing:-.01em;margin-top:18px;font-weight:500}
+.tile p{font-size:14px;color:var(--ink-2);margin-top:8px}
+
+/* FAQ */
+.faq{max-width:900px;margin:0 auto}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;position:relative;font-size:17px;font-weight:500}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.faq details p{padding:0 0 22px;color:var(--ink-2)}
+.faq__more{margin-top:32px;background:var(--grey);border-radius:var(--radius);padding:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.faq__more h3{font-size:19px}
+.faq__more p{font-size:14px;color:var(--ink-2);margin-top:4px}
+
+/* Quote form band */
+.quote{display:grid;gap:32px}
+@media (min-width:980px){.quote{grid-template-columns:.9fr 1.1fr;gap:64px;align-items:start}}
+.contact-list{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:18px}
+.contact-list li{display:flex;gap:14px}
+.contact-list svg{width:22px;height:22px;color:var(--blue);flex:none;margin-top:2px}
+.contact-list small{display:block;color:var(--muted);font-size:13px}
+.contact-list a{text-decoration:none}
+.contact-list a:hover{color:var(--red)}
+.form-card{background:#fff;border-radius:var(--radius);padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+@media (min-width:640px){.form-card{padding:32px}}
+.form-grid{display:grid;gap:16px}
+@media (min-width:640px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .full{grid-column:1/-1}}
+.field label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.field label .req{color:var(--red)}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid #D5D7DB;border-radius:var(--radius-sm);font:16px/1.4 var(--f-body);color:var(--ink);background:#fff}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(0,90,171,.15)}
+.field input:user-invalid,.field select:user-invalid{border-color:var(--red)}
+.form-note{font-size:13px;color:var(--muted);margin-top:14px}
+.form-card .btn{margin-top:18px}
+
+/* Footer */
+.site-foot{border-top:1px solid var(--line);padding:56px 0 24px}
+.foot-grid{display:grid;gap:32px}
+@media (min-width:860px){.foot-grid{grid-template-columns:1.4fr 1fr 1fr}}
+.foot-grid img{height:40px;width:auto}
+.foot-grid h4{font-size:14px;font-weight:600;margin-bottom:10px}
+.foot-grid p,.foot-grid li{font-size:14px;color:var(--ink-2);line-height:1.6}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.foot-grid a{text-decoration:none}
+.foot-grid a:hover{color:var(--red)}
+.promise{font:400 22px/1.3 var(--f-head);letter-spacing:-.02em;margin-top:16px}
+.foot-bar{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+/* Mobile sticky action bar — keeps Quote / WhatsApp / Call one tap away */
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+.mbar .btn{min-height:46px;padding:8px;font-size:14px;gap:6px}
+@media (min-width:980px){.mbar{display:none}}
+@media (max-width:979px){body{padding-bottom:72px}}
+
+/* Thank-you page */
+.ty{min-height:100vh;background:var(--grey);display:flex;align-items:center;padding:120px 0 80px}
+.ty__card{background:#fff;border-radius:var(--radius);padding:32px 24px;max-width:680px;margin:0 auto;text-align:center}
+@media (min-width:640px){.ty__card{padding:48px}}
+.ty__ref{display:inline-block;margin-top:20px;background:var(--grey);border-radius:8px;padding:10px 16px;font:500 14px/1.3 ui-monospace,Consolas,monospace}
+
+/* Scroll reveal (EuroGulf-style fade/slide up). Content stays visible without JS. */
+.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.is-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+
+/* PLACEHOLDER marker — visible flag on anything still to be filled in */
+.todo{outline:2px dashed var(--red);outline-offset:2px}
+
+/* Background loop clips over the still image (see main.js §5) */
+.tempimg video.loopclip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.tempimg video.loopclip.is-playing{opacity:1}
